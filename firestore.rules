@@ -1,0 +1,147 @@
+rules_version = '2';
+
+// Cada login pertence a uma família e só acessa os dados dela.
+// A lista families/{id}.members é a única fonte de quem tem acesso.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function uid() { return request.auth.uid; }
+    function family(id) { return /databases/$(database)/documents/families/$(id); }
+    function user(id) { return /databases/$(database)/documents/users/$(id); }
+    function invite(code) { return /databases/$(database)/documents/invites/$(code); }
+    function isMember(id) { return request.auth != null && uid() in get(family(id)).data.members; }
+    function text(value, max) { return value is string && value.size() <= max; }
+
+    // Aponta para a família do login. "code" prova o convite no momento da entrada.
+    match /users/{id} {
+      allow get: if request.auth != null && uid() == id;
+      allow create: if request.auth != null && uid() == id
+        && request.resource.data.keys().hasOnly(['familyId', 'code'])
+        && uid() in getAfter(family(request.resource.data.familyId)).data.members;
+      allow delete: if request.auth != null && uid() == id
+        && (!existsAfter(family(resource.data.familyId))
+          || !(uid() in getAfter(family(resource.data.familyId)).data.members));
+    }
+
+    // Quem conhece o código exato lê o convite; ninguém pode listar.
+    match /invites/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['familyId'])
+        && uid() in getAfter(family(request.resource.data.familyId)).data.members
+        && getAfter(family(request.resource.data.familyId)).data.inviteCode == code;
+      allow delete: if isMember(resource.data.familyId)
+        && (!existsAfter(family(resource.data.familyId))
+          || getAfter(family(resource.data.familyId)).data.inviteCode != code);
+    }
+
+    match /families/{id} {
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function validInvite() {
+        return request.resource.data.inviteCode.matches('^[A-Z2-9]{12}$')
+          && getAfter(invite(request.resource.data.inviteCode)).data.familyId == id;
+      }
+      function joins() {
+        return changed().hasOnly(['members'])
+          && !(uid() in resource.data.members)
+          && request.resource.data.members == resource.data.members.concat([uid()])
+          && request.resource.data.members.size() <= 30
+          && getAfter(user(uid())).data.familyId == id
+          && getAfter(user(uid())).data.code == resource.data.inviteCode;
+      }
+      function leaves() {
+        return changed().hasOnly(['members'])
+          && uid() in resource.data.members
+          && request.resource.data.members == resource.data.members.removeAll([uid()])
+          && request.resource.data.members.size() > 0
+          && !existsAfter(user(uid()));
+      }
+      function renewsCode() {
+        return changed().hasOnly(['inviteCode'])
+          && uid() in resource.data.members
+          && validInvite()
+          && !existsAfter(invite(resource.data.inviteCode));
+      }
+
+      allow get: if request.auth != null && uid() in resource.data.members;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'members'])
+        && text(request.resource.data.name, 80)
+        && request.resource.data.members == [uid()]
+        && getAfter(user(uid())).data.familyId == id
+        && validInvite();
+      allow update: if request.auth != null && (joins() || leaves() || renewsCode());
+      allow delete: if request.auth != null
+        && resource.data.members == [uid()]
+        && !existsAfter(user(uid()))
+        && !existsAfter(invite(resource.data.inviteCode));
+
+      match /people/{doc} {
+        allow read, delete: if isMember(id);
+        // getAfter: a primeira pessoa é criada na mesma transação que a família.
+        allow create, update: if request.auth != null
+          && uid() in getAfter(family(id)).data.members
+          && request.resource.data.keys().hasOnly(['name', 'color', 'uid'])
+          // Cada um só liga uma pessoa ao próprio login.
+          && (request.resource.data.get('uid', null) in [null, uid()]
+            || (resource != null && request.resource.data.uid == resource.data.get('uid', null)))
+          && text(request.resource.data.name, 80)
+          && request.resource.data.color.matches('^#[0-9a-f]{6}$');
+      }
+      match /doctors/{doc} {
+        allow read, delete: if isMember(id);
+        allow create, update: if isMember(id)
+          && request.resource.data.keys().hasOnly(['name', 'specialty', 'phone', 'address', 'notes'])
+          && text(request.resource.data.name, 120)
+          && text(request.resource.data.specialty, 200)
+          && text(request.resource.data.phone, 200)
+          && text(request.resource.data.address, 500)
+          && text(request.resource.data.notes, 5000);
+      }
+      match /medicines/{doc} {
+        allow read, delete: if isMember(id);
+        allow create, update: if isMember(id)
+          && request.resource.data.keys().hasOnly(['name', 'dose', 'notes', 'person_id', 'times', 'until'])
+          && text(request.resource.data.name, 120)
+          && text(request.resource.data.dose, 120)
+          && text(request.resource.data.notes, 5000)
+          && request.resource.data.times is list
+          && request.resource.data.times.size() > 0
+          && request.resource.data.times.size() <= 12;
+      }
+      match /doses/{doc} {
+        allow read, delete: if isMember(id);
+        allow create, update: if isMember(id)
+          && request.resource.data.keys().hasOnly(['medicine_id', 'date', 'time', 'by'])
+          && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.time.matches('^[0-9]{2}:[0-9]{2}$')
+          && doc == request.resource.data.medicine_id + '_' + request.resource.data.date
+            + '_' + request.resource.data.time;
+      }
+      match /shopping/{doc} {
+        allow read, delete: if isMember(id);
+        allow create, update: if isMember(id)
+          && request.resource.data.keys().hasOnly(['name', 'done', 'created_at', 'quantity', 'category', 'added_by'])
+          && text(request.resource.data.get('quantity', ''), 30)
+          && text(request.resource.data.get('category', ''), 30)
+          && text(request.resource.data.name, 120)
+          && request.resource.data.done is bool
+          && request.resource.data.created_at is number;
+      }
+      match /entries/{doc} {
+        allow read, delete: if isMember(id);
+        allow create, update: if isMember(id)
+          && request.resource.data.keys().hasOnly(['kind', 'title', 'date', 'end_date', 'start_time',
+            'end_time', 'location', 'notes', 'person_ids', 'doctor_id', 'repeat', 'repeat_until', 'skip'])
+          && request.resource.data.kind in ['evento', 'compromisso', 'consulta', 'exame']
+          && text(request.resource.data.title, 160)
+          && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && text(request.resource.data.location, 500)
+          && text(request.resource.data.notes, 5000)
+          && request.resource.data.person_ids is list
+          && request.resource.data.get('repeat', null) in [null, 'semana', 'quinzena', 'mes', 'ano']
+          && request.resource.data.get('skip', []) is list
+          && request.resource.data.get('skip', []).size() <= 1000;
+      }
+    }
+  }
+}
