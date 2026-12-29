@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo --base=/agenda-da-familia/",
     "preview": "vite preview",
     "test": "vitest run tests/dates.test.ts tests/calendar.test.ts tests/repeat.test.ts",
     "test:firebase": "npx firebase-tools@16 emulators:exec --only firestore --project demo-agenda \"vitest run tests/firebase.test.ts\"",

@@ -1,9 +1,10 @@
-name: Testes
+name: Testes e demonstração
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,3 +27,32 @@ jobs:
       - run: npm test
       - run: npm run test:firebase
       - run: npm run build
+
+  demonstracao:
+    needs: testar
+    # Nos envios, só publica depois que o GitHub Pages estiver ligado no repositório.
+    if: github.ref == 'refs/heads/main' && (github.event.repository.has_pages || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: demonstracao
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:demo
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: pages
+        uses: actions/deploy-pages@v4

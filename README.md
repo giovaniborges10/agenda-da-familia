@@ -2,6 +2,8 @@
 
 App web instalável (PWA) para a família organizar eventos, consultas, remédios e compras em um só lugar, com dados ao vivo entre os aparelhos e uso sem internet.
 
+**[Abrir a demonstração](https://giovaniborges10.github.io/agenda-da-familia/)**, sem login e com dados fictícios. O que você mudar fica só no seu navegador.
+
 <p>
   <img src="docs/agenda.png" alt="Agenda do dia no celular" height="400">
   <img src="docs/compras.png" alt="Lista de compras por categoria" height="400">

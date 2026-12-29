@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Agenda, Month } from './Agenda'
 import { Auth, Welcome } from './Auth'
 import { todayISO } from './dates'
+import { DemoBanner, isDemo } from './demo'
 import { Doctors } from './Doctors'
 import { EntryForm, type Draft } from './EntryForm'
 import { Family } from './Family'
@@ -78,6 +79,7 @@ function Home({ store, signOut }: { store: Store; signOut?: () => void }) {
         ))}
       </nav>
       <main>
+        {isDemo && <DemoBanner />}
         {warning}
         {store.shared && !online && (
           <p className="banner" role="status">Sem internet. O que você mudar será enviado quando a conexão voltar.</p>
