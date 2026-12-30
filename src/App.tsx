@@ -104,7 +104,7 @@ function Home({ store, signOut }: { store: Store; signOut?: () => void }) {
         {tab === 'mes' && <Month {...shared} />}
         {tab === 'medicos' && <Doctors data={data} store={store} today={today} schedule={setDraft} />}
         {tab === 'remedios' && <Medicines data={data} store={store} today={today} />}
-        {tab === 'compras' && <Shopping data={data} store={store} />}
+        {tab === 'compras' && <Shopping data={data} store={store} today={today} />}
         {tab === 'familia' && <Family data={data} store={store} signOut={signOut} />}
       </main>
       {draft && <EntryForm key={draft.id ?? 'novo'} draft={draft} data={data} store={store} onClose={() => setDraft(null)} remind={setAlarm} />}

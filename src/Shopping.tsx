@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { addDays, capital, fmt, todayISO } from './dates'
 import { me, WhoAreYou } from './me'
 import type { Data, Item, Store } from './types'
 import { DangerButton, Dialog, Field, Form, text, useAction } from './ui'
@@ -105,7 +106,14 @@ function OrderDialog({ order, onChange, onClose }: {
   )
 }
 
-export function Shopping({ data, store }: { data: Data; store: Store }) {
+const addedOn = (item: Item) => todayISO(new Date(item.created_at))
+function dayLabel(day: string, today: string) {
+  const name = day === today ? 'Hoje' : day === addDays(today, -1) ? 'Ontem' : capital(fmt(day, { weekday: 'long' }))
+  const year = day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'
+  return `${name}, ${fmt(day, { day: 'numeric', month: 'long', year })}`
+}
+
+export function Shopping({ data, store, today }: { data: Data; store: Store; today: string }) {
   const box = useRef<HTMLDivElement>(null)
   const { busy, error, run } = useAction()
   const [category, setCategory] = useState('outros')
@@ -114,6 +122,7 @@ export function Shopping({ data, store }: { data: Data; store: Store }) {
   const [order, setOrder] = useState(savedOrder)
   const items = [...data.shopping].sort((a, b) => a.created_at - b.created_at)
   const done = items.filter((i) => i.done)
+  const days = [...new Set(items.map(addedOn))].sort().reverse()
   const person = (id?: string | null) => data.people.find((p) => p.id === id)?.name
   return (
     <section className="panel shopping">
@@ -135,35 +144,43 @@ export function Shopping({ data, store }: { data: Data; store: Store }) {
         </Form>
       </div>
       {!items.length && <p className="empty">A lista está vazia.</p>}
-      {order.map((c) => {
-        const group = items.filter((i) => known(i.category) === c)
-        if (!group.length) return null
+      {days.map((day) => {
+        const list = items.filter((i) => addedOn(i) === day)
         return (
-          <details key={c} open className="category" style={{ '--c': CATEGORIES[c].color } as React.CSSProperties}>
-            <summary>{CATEGORIES[c].name}</summary>
-            <ul>
-              {group.map((i) => (
-                <li key={i.id} className={i.done ? 'done' : undefined}>
-                  <button onClick={() => setEditing(i)}>
-                    <span className="item"><span>{i.name}</span>{i.quantity && <small>{i.quantity}</small>}</span>
-                    {person(i.added_by) && <em>{person(i.added_by)}</em>}
-                  </button>
-                  <button className="icon" aria-label={`Editar ${i.name}`} onClick={() => setEditing(i)}>
-                    <Icon d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />
-                  </button>
-                  <button className="icon remove" aria-label={`Excluir ${i.name}`} disabled={busy}
-                    onClick={() => confirm(`Excluir "${i.name}" da lista?`)
-                      && void run(() => store.remove('shopping', i.id))}>
-                    <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-                  </button>
-                  <label className="tick">
-                    <input type="checkbox" checked={i.done} aria-label={i.name}
-                      onChange={() => void run(() => store.save('shopping', { ...i, done: !i.done }))} />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </details>
+          <section key={day} className="shopping-day" aria-label={dayLabel(day, today)}>
+            <h2>{dayLabel(day, today)}</h2>
+          {order.map((c) => {
+            const group = list.filter((i) => known(i.category) === c)
+            if (!group.length) return null
+            return (
+              <details key={c} open className="category" style={{ '--c': CATEGORIES[c].color } as React.CSSProperties}>
+                <summary>{CATEGORIES[c].name}</summary>
+                <ul>
+                  {group.map((i) => (
+                    <li key={i.id} className={i.done ? 'done' : undefined}>
+                      <button onClick={() => setEditing(i)}>
+                        <span className="item"><span>{i.name}</span>{i.quantity && <small>{i.quantity}</small>}</span>
+                        {person(i.added_by) && <em>{person(i.added_by)}</em>}
+                      </button>
+                      <button className="icon" aria-label={`Editar ${i.name}`} onClick={() => setEditing(i)}>
+                        <Icon d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />
+                      </button>
+                      <button className="icon remove" aria-label={`Excluir ${i.name}`} disabled={busy}
+                        onClick={() => confirm(`Excluir "${i.name}" da lista?`)
+                          && void run(() => store.remove('shopping', i.id))}>
+                        <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+                      </button>
+                      <label className="tick">
+                        <input type="checkbox" checked={i.done} aria-label={i.name}
+                          onChange={() => void run(() => store.save('shopping', { ...i, done: !i.done }))} />
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )
+          })}
+          </section>
         )
       })}
       {error && <p className="error" role="alert">{error}</p>}

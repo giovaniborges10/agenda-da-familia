@@ -21,7 +21,7 @@ App web instalável (PWA) para a família organizar eventos, consultas, remédio
 - **Repetição:** semanal, quinzenal, mensal ou anual, com mudança ou exclusão de um só dia ou dali em diante.
 - **Médicos:** contato, última e próxima consulta.
 - **Remédios:** doses diárias por horário, com registro de quem marcou cada uma.
-- **Lista de compras:** categorias na ordem do seu mercado, quantidade e quem adicionou.
+- **Lista de compras:** separada por dia, com categorias na ordem do seu mercado, quantidade e quem adicionou.
 - **Lembretes:** alarmes pelo Google Agenda ou por arquivo `.ics`.
 - **Família:** login por e-mail ou Google e entrada por código de convite.
 

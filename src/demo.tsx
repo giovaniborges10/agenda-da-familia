@@ -10,8 +10,8 @@ function sample(today: string): Data {
   const entry = (row: Pick<Entry, 'id' | 'kind' | 'title' | 'date' | 'person_ids'> & Partial<Entry>): Entry => ({
     end_date: null, start_time: null, end_time: null, location: '', notes: '', doctor_id: null, ...row,
   })
-  const item = (n: number, name: string, quantity: string, category: string, added_by: string, done = false): Item =>
-    ({ id: `item-${n}`, name, quantity, category, added_by, done, created_at: n })
+  const item = (n: number, date: string, name: string, quantity: string, category: string, added_by: string, done = false): Item =>
+    ({ id: `item-${n}`, name, quantity, category, added_by, done, created_at: new Date(`${date}T09:00`).getTime() + n })
   return {
     family: { id: 'local', name: 'Família de exemplo', invite_code: null },
     people: [
@@ -31,9 +31,9 @@ function sample(today: string): Data {
       entry({ id: 'e5', kind: 'consulta', title: 'Consulta de rotina', date: day(-20), start_time: '09:00', person_ids: ['pedro'], doctor_id: 'rui' }),
     ],
     shopping: [
-      item(1, 'Bananas', '1 kg', 'frutas', 'ana'), item(2, 'Alface', '', 'frutas', 'pedro', true),
-      item(3, 'Leite', '3 l', 'laticinios', 'lurdes'), item(4, 'Queijo', '200 g', 'laticinios', 'ana'),
-      item(5, 'Ração', '10 kg', 'pet', 'pedro'),
+      item(1, today, 'Bananas', '1 kg', 'frutas', 'ana'), item(2, day(-1), 'Alface', '', 'frutas', 'pedro', true),
+      item(3, today, 'Leite', '3 l', 'laticinios', 'lurdes'), item(4, day(-1), 'Queijo', '200 g', 'laticinios', 'ana'),
+      item(5, day(-1), 'Ração', '10 kg', 'pet', 'pedro'),
     ],
     medicines: [{ id: 'vitamina', name: 'Vitamina D', dose: '1 cápsula', notes: '', person_id: 'lurdes', times: ['08:00', '20:00'], until: null }],
     doses: [{ id: `vitamina_${today}_08:00`, medicine_id: 'vitamina', date: today, time: '08:00', by: 'ana' }],

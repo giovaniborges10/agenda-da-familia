@@ -212,3 +212,6 @@ dialog::backdrop { background: rgb(20 32 72 / .55); }
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
 .demo p { flex: 1 1 18rem; margin: 0; }
 .demo a { color: inherit; }
+.shopping-day { margin-top: 1.75rem; }
+.shopping-day h2 { margin: 0; }
+.shopping-day .category:first-of-type { margin-top: .6rem; }
