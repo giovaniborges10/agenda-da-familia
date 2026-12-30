@@ -1,3 +1,4 @@
+import './demo.css'
 import { addDays, todayISO } from './dates'
 import type { Data, Entry, Item } from './types'
 

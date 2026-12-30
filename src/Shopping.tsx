@@ -106,6 +106,15 @@ function OrderDialog({ order, onChange, onClose }: {
   )
 }
 
+const CLOSED_KEY = 'dias-fechados'
+function savedClosed(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
+
 const addedOn = (item: Item) => todayISO(new Date(item.created_at))
 function dayLabel(day: string, today: string) {
   const name = day === today ? 'Hoje' : day === addDays(today, -1) ? 'Ontem' : capital(fmt(day, { weekday: 'long' }))
@@ -123,6 +132,13 @@ export function Shopping({ data, store, today }: { data: Data; store: Store; tod
   const items = [...data.shopping].sort((a, b) => a.created_at - b.created_at)
   const done = items.filter((i) => i.done)
   const days = [...new Set(items.map(addedOn))].sort().reverse()
+  const [closed, setClosed] = useState(savedClosed)
+  const setDay = (day: string, open: boolean) => {
+    const next = closed.filter((d) => d !== day && days.includes(d))
+    if (!open) next.push(day)
+    setClosed(next)
+    localStorage.setItem(CLOSED_KEY, JSON.stringify(next))
+  }
   const person = (id?: string | null) => data.people.find((p) => p.id === id)?.name
   return (
     <section className="panel shopping">
@@ -136,6 +152,7 @@ export function Shopping({ data, store, today }: { data: Data; store: Store; tod
             id: crypto.randomUUID(), name: text(f, 'item'), quantity: text(f, 'quantity'), category,
             done: false, created_at: Date.now(), added_by: me(data, store)?.id ?? null,
           })
+          setDay(todayISO(), true)
           const inputs = box.current?.querySelectorAll('input') ?? []
           for (const input of inputs) input.value = ''
           inputs[0]?.focus()
@@ -147,8 +164,11 @@ export function Shopping({ data, store, today }: { data: Data; store: Store; tod
       {days.map((day) => {
         const list = items.filter((i) => addedOn(i) === day)
         return (
-          <section key={day} className="shopping-day" aria-label={dayLabel(day, today)}>
-            <h2>{dayLabel(day, today)}</h2>
+          <details key={day} className="shopping-day" open={!closed.includes(day)}>
+            <summary onClick={(e) => { e.preventDefault(); setDay(day, closed.includes(day)) }}>
+              <h2>{dayLabel(day, today)}</h2>
+              {closed.includes(day) && <small>{list.length === 1 ? '1 item' : `${list.length} itens`}</small>}
+            </summary>
           {order.map((c) => {
             const group = list.filter((i) => known(i.category) === c)
             if (!group.length) return null
@@ -180,7 +200,7 @@ export function Shopping({ data, store, today }: { data: Data; store: Store; tod
               </details>
             )
           })}
-          </section>
+          </details>
         )
       })}
       {error && <p className="error" role="alert">{error}</p>}

@@ -180,9 +180,9 @@ dialog::backdrop { background: rgb(20 32 72 / .55); }
 .shopping > .empty, .shopping > .actions { margin-top: 1.25rem; }
 .category { margin: 1rem -1.25rem 0; border-left: 6px solid var(--c); }
 .category summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 1.1rem 0 .9rem; cursor: pointer; list-style: none; color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); font-weight: 700; font-size: 1.1rem; }
-.category summary::-webkit-details-marker { display: none; }
-.category summary::after { content: ''; width: .6rem; height: .6rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px); }
-.category[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.shopping summary::-webkit-details-marker { display: none; }
+.shopping summary::after { content: ''; width: .6rem; height: .6rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.shopping [open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
 .category summary:focus-visible { outline-offset: -3px; }
 .category li { display: flex; border-bottom: 1px solid var(--line); }
 .category li > button:first-child { flex: 1; min-width: 0; min-height: 54px; padding: .45rem .9rem; text-align: left; border-radius: 0; }
@@ -209,9 +209,11 @@ dialog::backdrop { background: rgb(20 32 72 / .55); }
   .tabs button { font-size: .74rem; font-stretch: 78%; }
 }
 
-.demo { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
-.demo p { flex: 1 1 18rem; margin: 0; }
-.demo a { color: inherit; }
-.shopping-day { margin-top: 1.75rem; }
+.shopping-day { margin-top: 1.25rem; }
+.shopping-day > summary { display: flex; align-items: center; gap: .75rem; min-height: 48px; margin: 0 -1.25rem; padding: 0 1.1rem 0 1.25rem; cursor: pointer; list-style: none; }
+.shopping-day > summary:hover { background: var(--tint); }
+.shopping-day > summary:focus-visible { outline-offset: -3px; }
+.shopping-day > summary::after { flex: none; margin-left: auto; }
+.shopping-day small { color: var(--soft); font-size: .95rem; white-space: nowrap; }
 .shopping-day h2 { margin: 0; }
-.shopping-day .category:first-of-type { margin-top: .6rem; }
+.shopping-day .category:first-of-type { margin-top: .25rem; }

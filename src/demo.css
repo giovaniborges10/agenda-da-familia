@@ -1,0 +1,3 @@
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+.demo p { flex: 1 1 18rem; margin: 0; }
+.demo a { color: inherit; }
