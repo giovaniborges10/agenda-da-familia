@@ -1,8 +1,8 @@
 :root {
-  --wall: #cfe0dd; --paper: #fff; --ink: #1b2a5c; --soft: #4d5878;
+  --wall: #292b2f; --chip: #3d414a; --paper: #fff; --ink: #1b2a5c; --soft: #4d5878;
   --red: #c4192b; --line: #c9d1e2; --tint: #eaf0f6;
   font: 400 1rem/1.45 'Archivo Variable', system-ui, sans-serif;
-  color: var(--ink); background: var(--wall); accent-color: var(--ink);
+  color: var(--ink); background: var(--wall) url(./fundo.webp) 50% 0 / 480px; accent-color: var(--ink);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -27,7 +27,7 @@ i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; flex
 .error { color: var(--red); font-weight: 550; }
 .banner { background: var(--paper); padding: .75rem 1rem; margin-bottom: 1rem; }
 .empty { color: var(--soft); max-width: 55ch; }
-.loading { padding: 3rem 1.25rem; }
+.loading { padding: 3rem 1.25rem; color: #fff; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 
 /* Números da folhinha: pesados e estreitos. */
@@ -42,10 +42,11 @@ i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; flex
 .tabs :focus-visible { outline-offset: -4px; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
-.toolbar .add { margin-left: auto; }
+.toolbar .add { margin-left: auto; background: var(--paper); color: var(--ink); }
+.toolbar .add:hover { background: var(--tint); }
 .filter { display: flex; flex-wrap: wrap; gap: .25rem; }
-.filter button { display: flex; align-items: center; gap: .4rem; padding: 0 .75rem; }
-.filter [aria-pressed='true'] { background: var(--paper); font-weight: 650; }
+.filter button { display: flex; align-items: center; gap: .4rem; padding: 0 .75rem; background: var(--chip); color: #fff; }
+.filter [aria-pressed='true'] { background: var(--paper); color: var(--ink); font-weight: 650; }
 
 /* A folha do dia, presa pela faixa do mês. */
 .sheet { background: var(--paper); padding-bottom: 1.25rem; box-shadow: 0 3px 0 #f4f8f7, 0 4px 0 #9fb8b4, 0 7px 0 #f4f8f7, 0 8px 0 #9fb8b4; }
@@ -66,7 +67,10 @@ i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; flex
 .person { display: inline-flex; align-items: center; gap: .35rem; }
 
 .agenda, .month { display: grid; gap: 2rem; }
-.next h2 { margin-bottom: .75rem; }
+.next h2, .next > .empty { width: fit-content; background: var(--wall); color: #fff; }
+.next h2 { margin-bottom: .5rem; padding: .25rem .6rem; }
+.next > .empty { padding: .25rem .6rem; }
+.next h2:has(+ .empty) { margin-bottom: 0; }
 .day { background: var(--paper); display: grid; grid-template-columns: 5.5rem 1fr; margin-bottom: 2px; }
 .day h3 { display: flex; gap: .45rem; padding: 1rem 0 1rem .8rem; font-size: .85rem; line-height: 1.2; font-weight: 500; }
 .day h3 .numeral { font-size: 2.6rem; }
@@ -138,9 +142,9 @@ dialog::backdrop { background: rgb(20 32 72 / .55); }
 
 @media (min-width: 800px) {
   .app { padding: 1.5rem 2rem 3rem; }
-  .tabs { position: static; background: none; gap: .25rem; margin-bottom: 1.5rem; }
-  .tabs button { flex: none; min-height: 44px; padding: 0 1rem; color: var(--ink); font-size: 1.1rem; }
-  .tabs [aria-current] { color: var(--ink); box-shadow: inset 0 -4px 0 var(--ink); }
+  .tabs { position: static; gap: .25rem; margin-bottom: 1.5rem; }
+  .tabs button { flex: none; min-height: 44px; padding: 0 1rem; font-size: 1.1rem; }
+  .tabs [aria-current] { box-shadow: inset 0 -4px 0 #fff; }
   .agenda { grid-template-columns: 400px 1fr; align-items: start; gap: 2.5rem; }
   .day { grid-template-columns: 7rem 1fr; }
   .day h3 { padding-left: 1.1rem; font-size: .95rem; }
